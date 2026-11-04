@@ -2277,7 +2277,7 @@ const std::vector<std::vector<Quadrature_point>> Quadrature_gauss_legendre::quad
             {.x = 9.9634011677195533e-01, .w = 4.1470332605624679e-03},
             {.x = 9.9930504173577217e-01, .w = 1.7832807216964330e-03},
         },
-    };
+};
 
 double Quadrature_gauss_legendre::integrate(const std::function<double(double)> & f, const double xlo,
                                             const double xhi) const
