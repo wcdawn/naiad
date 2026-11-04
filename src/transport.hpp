@@ -19,8 +19,8 @@ class Transport_sweeper // abstract base class
     Transport_sweeper(const Geometry & geo_, const Boundary_condition & bc_left_, const Boundary_condition & bc_right,
                       const XSLibrary & xslib_, const Quadrature1d * const quad_, const int pnorder_,
                       const int src_order_);
-    virtual std::vector<double> sweep(const std::vector<double> & flux, const std::vector<double> & qmost, int g)
-        = 0; // may update psi_left and psi_right
+    virtual std::vector<double> sweep(const std::vector<double> & flux, const std::vector<double> & qmost, int g,
+                                      bool last) = 0; // may update psi_left and psi_right
     virtual ~Transport_sweeper() {}
 
   protected:
@@ -51,7 +51,8 @@ class Diamond_difference_sweeper : public Transport_sweeper
   public:
 
     using Transport_sweeper::Transport_sweeper;
-    std::vector<double> sweep(const std::vector<double> & flux, const std::vector<double> & qmost, int g);
+    std::vector<double> sweep(const std::vector<double> & flux, const std::vector<double> & qmost, int g,
+                              bool last) override;
 };
 
 class Step_characteristic_sweeper : public Transport_sweeper
@@ -59,7 +60,8 @@ class Step_characteristic_sweeper : public Transport_sweeper
   public:
 
     using Transport_sweeper::Transport_sweeper;
-    std::vector<double> sweep(const std::vector<double> & flux, const std::vector<double> & qmost, int g);
+    std::vector<double> sweep(const std::vector<double> & flux, const std::vector<double> & qmost, int g,
+                              bool last) override;
 };
 
 class Transport_solver

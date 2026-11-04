@@ -219,6 +219,7 @@ Result Transport_solver::solve() const
 
   double keff{1.0};
   double fsum{1.0};
+  bool last{xslib.nmoment() >= (pnorder + 1)};
 
   // this will return an empty vector if calc_type
   // does not correspond to a fixed source problem
@@ -265,7 +266,7 @@ Result Transport_solver::solve() const
       for (int inner = 0; inner < tol.max_iter_scatter; ++inner)
       {
         const auto fluxg_old{flux[g]};
-        flux[g] = sweeper->sweep(flux[g], qmost, g);
+        flux[g] = sweeper->sweep(flux[g], qmost, g, last);
         const double dphi{convergence_phi_scat(flux[g], fluxg_old)};
         if (dphi < tol.scatter)
         {
@@ -295,7 +296,13 @@ Result Transport_solver::solve() const
     if ((delta_k < tol.k) && (delta_phi < tol.phi))
     {
       naiad::out << std::endl << "CONVERGENCE!" << std::endl;
-      break;
+      if (last)
+        break;
+      else
+      {
+        naiad::out << "Computing additional moments for edits." << std::endl;
+        last = true;
+      }
     }
 
     if (iter == (tol.max_iter_phi - 1))
@@ -327,7 +334,7 @@ Transport_sweeper::Transport_sweeper(const Geometry & geo_, const Boundary_condi
 }
 
 std::vector<double> Diamond_difference_sweeper::sweep(const std::vector<double> & fluxg_in,
-                                                      const std::vector<double> & qmost, const int g)
+                                                      const std::vector<double> & qmost, const int g, const bool last)
 {
   const std::vector<double> fluxg_old{fluxg_in};
 
@@ -344,8 +351,10 @@ std::vector<double> Diamond_difference_sweeper::sweep(const std::vector<double> 
   for (auto & fluxg : parfluxg)
     fluxg.resize(geo.dx.size() * (pnorder + 1));
 
+  const auto calc_nmoment{last ? pnorder + 1 : std::min(xslib.nmoment(), pnorder + 1)};
+
 #pragma omp parallel for default(none) shared(quad, bc_left, bc_right, exception, psi_left, psi_right) \
-    shared(fluxg_old, g, qmost) shared(parfluxg) shared(std::cout)
+    shared(fluxg_old, g, qmost, calc_nmoment) shared(parfluxg) shared(std::cout)
   for (std::size_t j = 0; j < quad->get_npoints(); ++j)
   {
     const int myid{omp_get_thread_num()};
@@ -367,7 +376,7 @@ std::vector<double> Diamond_difference_sweeper::sweep(const std::vector<double> 
         q *= 0.5;
         const double psi_center{psi_edge / (1.0 + 0.5 * xsthis.sigma_t[g] * geo.dx[i] / qp.x)
                                 + q / (xsthis.sigma_t[g] * geo.dx[i] + 2.0 * qp.x)};
-        for (int n = 0; n < pnorder + 1; ++n)
+        for (int n = 0; n < calc_nmoment; ++n)
           fluxg[i * (pnorder + 1) + n] += legendre(n, qp.x) * qp.w * psi_center;
         psi_edge = 2.0 * psi_center - psi_edge;
         if (i == geo.dx.size() - 1ul)
@@ -390,7 +399,7 @@ std::vector<double> Diamond_difference_sweeper::sweep(const std::vector<double> 
         q *= 0.5;
         const double psi_center{psi_edge / (1.0 - 0.5 * xsthis.sigma_t[g] * geo.dx[i] / qp.x)
                                 + q / (xsthis.sigma_t[g] * geo.dx[i] - 2.0 * qp.x)};
-        for (int n = 0; n < pnorder + 1; ++n)
+        for (int n = 0; n < calc_nmoment; ++n)
           fluxg[i * (pnorder + 1) + n] += legendre(n, qp.x) * qp.w * psi_center;
         psi_edge = 2.0 * psi_center - psi_edge;
         // make sure to store the left boundary for the opposite directions
@@ -454,7 +463,7 @@ std::vector<double> Transport_sweeper::flux_reduce(const std::vector<std::vector
 }
 
 std::vector<double> Step_characteristic_sweeper::sweep(const std::vector<double> & fluxg_in,
-                                                       const std::vector<double> & qmost, const int g)
+                                                       const std::vector<double> & qmost, const int g, const bool last)
 {
   const std::vector<double> fluxg_old{fluxg_in};
 
@@ -471,8 +480,10 @@ std::vector<double> Step_characteristic_sweeper::sweep(const std::vector<double>
   for (auto & fluxg : parfluxg)
     fluxg.resize(geo.dx.size() * (pnorder + 1));
 
+  const auto calc_nmoment{last ? pnorder + 1 : std::min(xslib.nmoment(), pnorder + 1)};
+
 #pragma omp parallel for default(none) shared(quad, bc_left, bc_right, exception, psi_left, psi_right) \
-    shared(fluxg_old, g, qmost) shared(parfluxg) shared(std::cout)
+    shared(fluxg_old, g, qmost, calc_nmoment) shared(parfluxg) shared(std::cout)
   for (std::size_t j = 0; j < quad->get_npoints(); ++j)
   {
     const int myid{omp_get_thread_num()};
@@ -494,7 +505,7 @@ std::vector<double> Step_characteristic_sweeper::sweep(const std::vector<double>
         q *= 0.5;
         const double psi_center{psi_edge / (1.0 + xsthis.sigma_t[g] * geo.dx[i] / qp.x)
                                 + q / (qp.x + xsthis.sigma_t[g] * geo.dx[i])};
-        for (int n = 0; n < pnorder + 1; ++n)
+        for (int n = 0; n < calc_nmoment; ++n)
           fluxg[i * (pnorder + 1) + n] += legendre(n, qp.x) * qp.w * psi_center;
         psi_edge = psi_center;
         if (i == geo.dx.size() - 1ul)
@@ -517,7 +528,7 @@ std::vector<double> Step_characteristic_sweeper::sweep(const std::vector<double>
         q *= 0.5;
         const double psi_center{psi_edge / (1.0 - xsthis.sigma_t[g] * geo.dx[i] / qp.x)
                                 + q / (xsthis.sigma_t[g] * geo.dx[i] - qp.x)};
-        for (int n = 0; n < pnorder + 1; ++n)
+        for (int n = 0; n < calc_nmoment; ++n)
           fluxg[i * (pnorder + 1) + n] += legendre(n, qp.x) * qp.w * psi_center;
         psi_edge = psi_center;
         if (i == 0)
