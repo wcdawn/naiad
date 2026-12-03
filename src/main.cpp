@@ -96,6 +96,7 @@ int main(int argc, char * argv[])
   }
 
   Result res;
+  std::unique_ptr<Quadrature1d> quadrature;
   if (input.snorder == 0)
   {
     if (input.pnorder != 0)
@@ -123,7 +124,6 @@ int main(int argc, char * argv[])
     naiad::out << std::endl;
 
     // transport
-    std::unique_ptr<Quadrature1d> quadrature;
     switch (input.quad_type)
     {
       case (Quadrature_type::gauss_legendre):
@@ -191,6 +191,17 @@ int main(int argc, char * argv[])
   const std::string fname_power_csv{fname_stub + "_power.csv"};
   naiad::out << "writing power csv on " << fname_power_csv << std::endl;
   writer.write_power(fname_power_csv);
+
+  if (quadrature)
+  {
+    const std::string fname_left_csv{fname_stub + "_angular_left.csv"};
+    naiad::out << "writing angular distribution (left) on " << fname_left_csv << std::endl;
+    writer.write_angular_left(quadrature.get(), fname_left_csv);
+
+    const std::string fname_right_csv{fname_stub + "_angular_right.csv"};
+    naiad::out << "writing angular distribution (right) on " << fname_right_csv << std::endl;
+    writer.write_angular_right(quadrature.get(), fname_right_csv);
+  }
 
   naiad::out << std::endl;
 

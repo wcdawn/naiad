@@ -23,6 +23,10 @@ class Transport_sweeper // abstract base class
                                       bool last) = 0; // may update psi_left and psi_right
     virtual ~Transport_sweeper() {}
 
+    // [group][quadrature_jidx]
+    std::vector<std::vector<double>> psi_left;
+    std::vector<std::vector<double>> psi_right;
+
   protected:
 
     const Geometry & geo;
@@ -38,10 +42,6 @@ class Transport_sweeper // abstract base class
 
     void set_psi_left(const std::size_t j, const int g, const double psi);
     void set_psi_right(const std::size_t j, const int g, const double psi);
-
-    // [group][quadrature_jidx]
-    std::vector<std::vector<double>> psi_left;
-    std::vector<std::vector<double>> psi_right;
 
     std::vector<double> flux_reduce(const std::vector<std::vector<double>> & parfluxg) const;
 };

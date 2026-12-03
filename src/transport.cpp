@@ -311,7 +311,7 @@ Result Transport_solver::solve() const
 
   naiad::out << std::endl;
 
-  return {flux, keff, pnorder};
+  return {flux, keff, pnorder, sweeper->psi_left, sweeper->psi_right};
 }
 
 Transport_sweeper::Transport_sweeper(const Geometry & geo_, const Boundary_condition & bc_left_,
