@@ -15,9 +15,10 @@ if __name__ == "__main__":
     mu = dat[:, 0]
     psi = dat[:, 1:]
 
-    filt = psi[:,0] > 0
-    mu = mu[filt]
-    psi = psi[filt, :]
+    # only plot non-zero values
+    # filt = psi[:,0] > 0
+    # mu = mu[filt]
+    # psi = psi[filt, :]
 
     plt.figure()
     for g in range(psi.shape[1]):
