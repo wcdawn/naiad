@@ -77,13 +77,18 @@ if __name__ == "__main__":
     flux /= f0
     psi /= f0  # TODO
 
-    # NOTE: this is correct
-    print("SUM")
-    # "average" actually corresponds to integral with a uniform quadrature
-    print("psi_calc", "{:.6f}".format(np.sum(psi[:, 0]) / len(mu)))
-    print("psi0", "{:.6f}".format(np.sum(psi0(c, b[c], mu)) / len(mu)))
-
     c = 1.1
+
+    print("INTEGRAL")
+    int_psi_calc = np.sum(psi[:, 0]) / len(mu)  # NOTE: this is correct!
+    int_psi0 = np.sum(psi0(c, b[c], mu)) / len(mu)
+    int_psi = np.sum(ref_psi[c]) / len(ref_mu)
+    # "average" actually corresponds to integral with a uniform quadrature
+    print("psi_calc", "{:.6f}".format(int_psi_calc))
+    print("psi0", "{:.6f}".format(int_psi0))
+    print("psi", "{:.6f}".format(int_psi))
+    print(int_psi / int_psi_calc)
+    print(int_psi_calc / int_psi)
 
     plt.figure()
     for g in range(psi.shape[1]):
