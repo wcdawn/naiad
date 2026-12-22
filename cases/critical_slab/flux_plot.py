@@ -23,6 +23,8 @@ if __name__ == "__main__":
     extension = "png"
     resolution = 600
 
+    x, flux = load(fname)
+
     # renormalize the flux to be unity at the origin
     dx0 = 2.0 * x[0]
     dx1 = 2.0 * (x[1] - dx0)
@@ -39,12 +41,6 @@ if __name__ == "__main__":
         np.array((0.95435566, 0.82074787, 0.60710163, 0.29143526)),
         "or",
         label="Reference",
-    )
-    plt.plot(
-        b * np.array((0.25, 0.50, 0.75, 1.0)),
-        np.array((0.952467, 0.819124, 0.605901, 0.290861)),
-        "og",
-        label="Mine",
     )
     if flux.shape[1] <= 10:
         plt.legend()
