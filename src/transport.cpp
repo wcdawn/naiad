@@ -412,7 +412,7 @@ std::vector<double> Diamond_difference_sweeper::sweep(const std::vector<double> 
   return flux_reduce(parfluxg);
 }
 
-double Transport_sweeper::get_psi_left(const std::size_t j, const int g) const
+double Transport_sweeper::get_psi_left(const std::size_t j, const int g)
 {
   switch (bc_left)
   {
@@ -421,6 +421,8 @@ double Transport_sweeper::get_psi_left(const std::size_t j, const int g) const
     case (Boundary_condition::mirror):
     {
       const std::size_t jmirror{quad->get_npoints() - 1ul - j};
+      // not used in transport, only used in edits
+      psi_left[g][j] = psi_left[g][jmirror];
       return psi_left[g][jmirror];
     }
     default:
@@ -429,7 +431,7 @@ double Transport_sweeper::get_psi_left(const std::size_t j, const int g) const
   return 0.0;
 }
 
-double Transport_sweeper::get_psi_right(const std::size_t j, const int g) const
+double Transport_sweeper::get_psi_right(const std::size_t j, const int g)
 {
   switch (bc_right)
   {
@@ -438,6 +440,8 @@ double Transport_sweeper::get_psi_right(const std::size_t j, const int g) const
     case (Boundary_condition::mirror):
     {
       const std::size_t jmirror{quad->get_npoints() - 1ul - j};
+      // not used in transport, only used in edits
+      psi_right[g][j] = psi_right[g][jmirror];
       return psi_right[g][jmirror];
     }
     default:

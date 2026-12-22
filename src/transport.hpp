@@ -37,8 +37,8 @@ class Transport_sweeper // abstract base class
     const int pnorder;
     const int src_order;
 
-    double get_psi_left(const std::size_t j, const int g) const;
-    double get_psi_right(const std::size_t j, const int g) const;
+    double get_psi_left(const std::size_t j, const int g);
+    double get_psi_right(const std::size_t j, const int g);
 
     void set_psi_left(const std::size_t j, const int g, const double psi);
     void set_psi_right(const std::size_t j, const int g, const double psi);
