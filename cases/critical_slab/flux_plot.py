@@ -9,17 +9,21 @@ matplotlib.rcParams["lines.linewidth"] = 2
 # matplotlib.rcParams["font.family"] = "STIXGeneral"
 matplotlib.rcParams["font.size"] = 14
 
+
+def load(fname):
+    dat = np.loadtxt(fname, delimiter=",", skiprows=1)
+    x = dat[:, 0]
+    flux = dat[:, 1:]
+    return x, flux
+
+
 if __name__ == "__main__":
 
     fname = sys.argv[1]
     extension = "png"
     resolution = 600
 
-    dat = np.loadtxt(fname, delimiter=",", skiprows=1)
-
-    x = dat[:, 0]
-    flux = dat[:, 1:]
-
+    # renormalize the flux to be unity at the origin
     dx0 = 2.0 * x[0]
     dx1 = 2.0 * (x[1] - dx0)
     f0 = -(flux[1, 0] - flux[0, 0]) * dx0 / (dx0 + dx1) + flux[0, 0]
